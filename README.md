@@ -2,174 +2,162 @@
 
 > **"Don't just trust an AI verdict. Investigate the evidence behind it."**
 
+[![Live Website](https://img.shields.io/badge/Live%20Website-trustnews--ai--web.onrender.com-06b6d4?style=for-the-badge)](https://trustnews-ai-web.onrender.com)
+[![Backend API](https://img.shields.io/badge/API%20Health-trustnews--ai.onrender.com-10b981?style=for-the-badge)](https://trustnews-ai.onrender.com/api/health)
+
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.110+-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
 [![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)](https://python.org)
 [![JavaScript](https://img.shields.io/badge/JavaScript-Vanilla%20ES6+-F7DF1E?logo=javascript&logoColor=black)](https://developer.mozilla.org)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-
-TrustNews AI is a modern, evidence-first web application engineered to investigate digital headlines, viral social media messages, WhatsApp rumors, pasted news articles, and public URLs. Rather than returning an ungrounded binary judgment, TrustNews AI cross-examines claims against real-time retrieved web evidence, categorizes sources into verifiable tiers, and partitions evidence into supporting and contradicting proof.
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](#license)
 
 ---
 
-## Key Features
+## Live Links
 
-- **Strict Anti-Hallucination Pipeline**: The AI is forbidden from fabricating URLs, citations, dates, or quotes. Only live retrieved links from Tavily or Brave Search are cited. If evidence is absent or ambiguous, the engine defaults to `UNVERIFIED`.
-- **Domain Tier Classification**: Automatically classifies domains into:
-  - 🏛️ *Official Source* (`.gov.in`, `.gov`, `.nic.in`, `who.int`, `isro.gov.in`, `rbi.org.in`, etc.)
-  - 🎓 *Peer-Reviewed / Academic* (`pubmed.ncbi.nlm.nih.gov`, `.edu`, `.ac.in`, etc.)
-  - 📰 *Reputable Independent Reporting* (`reuters.com`, `apnews.com`, `thehindu.com`, etc.)
-  - 🌐 *General Web Source*
-- **SSRF Defense Architecture**: Safe URL fetcher validates target hostnames against DNS, blocking private IP ranges (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `127.0.0.0/8`, `0.0.0.0`, `169.254.0.0/16`, and IPv6 loopbacks).
-- **Dual-Mode AI Connectors**: Pluggable backend support for **Google Gemini** (`gemini-2.5-flash`), **Groq** (`llama-3.3-70b-versatile`), and **OpenAI** (`gpt-4o-mini`).
-- **Reliable Sources Directory**: Curated, filterable directory of 15+ accredited portals (PIB Fact Check, WHO, IMD, ISRO, RBI, ECI, Reuters, etc.).
-- **Zero Frontend Key Exposure**: Frontend never asks for or stores API keys in `localStorage`. All secrets reside strictly in backend environment variables.
-- **Client-Side Privacy**: Investigation history and KPI counters are stored strictly in your local browser sandbox (`localStorage`).
-- **Modern Responsive SaaS UI**: Dark Navy (`#0a0f1d`) and Clean Light mode toggle, atomic claim breakdowns, and exportable JSON reports.
+- **Live Web Application:** **[https://trustnews-ai-web.onrender.com](https://trustnews-ai-web.onrender.com)**
+- **Live Backend API Health:** **[https://trustnews-ai.onrender.com/api/health](https://trustnews-ai.onrender.com/api/health)**
+- **Quick Reviewer Guide:** See **[`LIVE_LINK.md`](LIVE_LINK.md)**
+
+> **Note for First-Time Visitors:** The backend is hosted on Render's free tier, which sleeps after 15 minutes of inactivity. On the very first visit or analysis request, please allow **30–50 seconds** for the server to wake up (the sidebar dot will switch to `Backend: Online`).
+
+---
+
+## About the Project
+
+**TrustNews AI** is an evidence-first news verification and misinformation detection platform built to investigate headlines, viral forwarded messages, social media claims, pasted articles, and public article URLs. Rather than returning an ungrounded AI opinion, TrustNews AI retrieves live web sources, classifies source authority, breaks assertions into atomic sub-claims, and separates supporting evidence from contradicting evidence.
+
+### Key Features
+
+- **Strict Anti-Hallucination Pipeline**: The AI is strictly instructed never to invent URLs, citations, dates, or quotes. Only real links returned by live search retrieval are cited. If evidence is insufficient or unavailable, it returns `UNVERIFIED`.
+- **Automatic Live Search Failover (RAG)**: Uses **Tavily Search** as the primary evidence retriever and automatically falls back to **Brave Search** if configured and needed. When no search key is active, it transparently runs in **AI-Only Fallback** mode with an explicit warning.
+- **Automatic Cross-Provider AI Failover**: Supports **Google Gemini**, **Groq** (`llama-3.3-70b-versatile`), and **OpenAI** (`gpt-4o-mini`). If the primary AI provider hits a rate limit or error, the backend automatically fails over to the next configured provider.
+- **Domain Tier Classification**: Automatically classifies retrieved evidence URLs into:
+  - *Official Source* (`.gov.in`, `.gov`, `.nic.in`, `who.int`, `isro.gov.in`, `rbi.org.in`, etc.)
+  - *Peer-Reviewed / Academic* (`pubmed.ncbi.nlm.nih.gov`, `.edu`, `.ac.in`, `nature.com`, etc.)
+  - *Reputable Independent Reporting* (`reuters.com`, `apnews.com`, `bbc.com`, `thehindu.com`, `altnews.in`, etc.)
+  - *General Web Source*
+- **SSRF Defense & Rate Limiting**: Safe URL scraper resolves hostnames via DNS and blocks loopback, link-local, multicast, and private RFC1918 IP ranges. Includes an in-memory sliding-window IP rate limiter (15 requests/minute).
+- **Reliable Sources Directory**: Searchable, category-filterable directory of 15+ official portals (WHO, WHO India, PubMed, IMD, PIB Fact Check, National Portal of India, ECI, UNESCO, MoSPI, MHA, ISRO, RBI, CERT-In, UNEP, Reuters Fact Check).
+- **Zero Frontend Key Exposure**: The browser UI never asks for or stores API keys in `localStorage`. All secrets stay strictly in backend environment variables.
+- **Modern Responsive SaaS UI**: Dark Navy default + Clean Light mode toggle, 7 SPA views (Overview, News Analyzer, Evidence Explorer, Reliable Sources, Analysis History, Settings, About & Method), local browser history, and JSON/text report export.
 
 ---
 
 ## Repository Structure
 
-```
+```text
 trustnews-ai/
-├── frontend/                  # Pure static HTML/CSS/JS (100% compatible with GitHub Pages)
-│   ├── index.html             # Semantic Single-Page Application (7 views, drawer, modals)
-│   ├── styles.css             # Polished SaaS design system (Inter + JetBrains Mono)
-│   ├── app.js                 # Modular SPA controller (StorageService, XSS defense, RAG client)
+├── frontend/                  # Pure static HTML/CSS/JS (Hosted on Render Static Site / GitHub Pages)
+│   ├── index.html             # Single-Page Application with 7 views, mobile drawer, and toasts
+│   ├── styles.css             # Modern SaaS design system (Dark/Light themes, Inter + JetBrains Mono)
+│   ├── app.js                 # Modular SPA controller (StorageService, XSS sanitization, API client)
 │   └── assets/
-│       └── logo.svg           # High-resolution vector emblem
-├── backend/                   # Lightweight Python FastAPI server (Deployable on Render/Railway)
-│   ├── main.py                # FastAPI app, SSRF check, Rate Limiter, Search RAG, LLMs
+│       └── logo.svg           # Vector shield emblem
+├── backend/                   # Lightweight Python FastAPI server (Hosted on Render Web Service)
+│   ├── main.py                # FastAPI API, SSRF protection, rate limiter, search RAG, AI failover
 │   ├── requirements.txt       # Minimal dependencies (fastapi, uvicorn, httpx, python-dotenv, pydantic)
-│   └── .env.example           # Environment template for AI and Search keys
-├── .gitignore                 # Excludes .env, __pycache__, venv, logs
-└── README.md                  # Comprehensive setup and deployment manual
+│   └── .env.example           # Template for Gemini, Groq, OpenAI, Tavily, and Brave keys
+├── .gitignore                 # Excludes .env, __pycache__, venv, logs, and editor files
+├── LIVE_LINK.md               # Dedicated file containing live website & API links for reviewers
+└── README.md                  # Complete project documentation, setup, and deployment guide
 ```
 
 ---
 
-## Quickstart (Run Locally in 2 Commands)
+## Running Locally (Developer Setup)
 
 ### 1. Start the Backend Server
 
 ```bash
-# Navigate to the backend directory
+# 1. Navigate to the backend directory
 cd backend
 
-# Create and activate a virtual environment (optional but recommended)
+# 2. Create and activate a virtual environment (optional but recommended)
 python -m venv venv
 # On Windows:
 venv\Scripts\activate
 # On macOS/Linux:
 source venv/bin/activate
 
-# Install dependencies
+# 3. Install dependencies
 pip install -r requirements.txt
 
-# Configure your API keys (copy template)
+# 4. Create your local .env file from the template
 cp .env.example .env
 ```
 
-Open `.env` in any text editor and add at least one AI key and one Search key:
+Open `backend/.env` and add your API keys:
+
 ```env
 GEMINI_API_KEY=your_gemini_key_here
+GROQ_API_KEY=your_optional_groq_key_here
 TAVILY_API_KEY=your_tavily_key_here
+ALLOWED_ORIGIN=*
 ```
-> **Tip:** You can obtain a free Gemini API key at [Google AI Studio](https://aistudio.google.com/) and a free Tavily Search key at [Tavily](https://tavily.com/).
 
-Launch the server:
+Start the FastAPI server:
+
 ```bash
-uvicorn main:app --reload
+python -m uvicorn main:app --reload
 ```
-The backend API is now running at `http://127.0.0.1:8000`. You can visit `http://127.0.0.1:8000/api/health` to confirm its health.
 
-### 2. Open the Frontend
+The local backend is now running at `http://127.0.0.1:8000` (health check: `http://127.0.0.1:8000/api/health`).
 
-Simply double-click or open `frontend/index.html` in your favorite web browser (Chrome, Edge, Firefox, Safari).
+### 2. Run the Frontend Locally
 
-*Alternatively, serve it with Python:*
+Open `frontend/index.html` directly in your browser, or serve it via Python:
+
 ```bash
 cd frontend
 python -m http.server 3000
 ```
+
 Then visit `http://127.0.0.1:3000`.
 
+> **Testing against your local backend:** In `frontend/app.js`, the default `backendUrl` points to the live production server (`https://trustnews-ai.onrender.com`). To test against your local Python server instead, open **Settings** in the app, set **Backend Server URL** to `http://127.0.0.1:8000`, and click **Save Settings**.
+
 ---
 
-## Step-by-Step GitHub Push Guide
+## Production Deployment Architecture (Render)
 
-To push this entire repository directly to GitHub:
+Both the frontend and backend are deployed on **Render** (Free Tier) directly from this GitHub repository:
+
+### 1. Backend Web Service (`https://trustnews-ai.onrender.com`)
+- **Service Type:** Web Service
+- **Root Directory:** `backend`
+- **Runtime:** `Python 3`
+- **Build Command:** `pip install -r requirements.txt`
+- **Start Command:** `uvicorn main:app --host 0.0.0.0 --port $PORT`
+- **Environment Variables:** `GEMINI_API_KEY`, `GROQ_API_KEY` *(optional)*, `TAVILY_API_KEY`, `ALLOWED_ORIGIN=*`
+
+### 2. Frontend Static Site (`https://trustnews-ai-web.onrender.com`)
+- **Service Type:** Static Site
+- **Root Directory:** *(blank)*
+- **Build Command:** *(blank)*
+- **Publish Directory:** `frontend`
+- Connected to the backend via `DEFAULT_SETTINGS.backendUrl` in `frontend/app.js`.
+
+---
+
+## Updating & Pushing Changes to GitHub
+
+Whenever you update any files locally, push them to GitHub with:
 
 ```bash
-# 1. From the project root (trustnews-ai/)
-git init
 git add .
-git commit -m "Initial commit: TrustNews AI — Evidence Intelligence Platform"
-
-# 2. Link your GitHub repository
-git branch -M main
-git remote add origin https://github.com/<your-username>/trustnews-ai.git
-
-# 3. Push to GitHub
-git push -u origin main
+git commit -m "Describe your update here"
+git push origin main
 ```
 
----
-
-## Production Deployment Guide (Free Tier)
-
-### Step A: Deploy the Frontend on GitHub Pages (100% Free)
-
-1. Open your repository on GitHub.
-2. Go to **Settings** > **Pages** (under Code and automation).
-3. Under **Build and deployment**:
-   - **Source**: `Deploy from a branch`
-   - **Branch**: `main`
-   - **Folder**: `/frontend` (or create a GitHub Actions workflow to publish `/frontend`).
-4. Click **Save**. Your frontend will be live in ~60 seconds at:
-   `https://<your-username>.github.io/trustnews-ai/`
-
-*(If your repo root only allows `/root` or `/docs`, simply copy `frontend/` files into `/docs` or keep `index.html` at root).*
-
----
-
-### Step B: Deploy the Backend on Render (100% Free)
-
-1. Create a free account at [Render.com](https://render.com/).
-2. Click **New +** > **Web Service**.
-3. Connect your GitHub repository (`trustnews-ai`).
-4. Configure the service settings:
-   - **Name**: `trustnews-api`
-   - **Root Directory**: `backend`
-   - **Environment**: `Python 3`
-   - **Build Command**: `pip install -r requirements.txt`
-   - **Start Command**: `uvicorn main:app --host 0.0.0.0 --port $PORT`
-5. Under **Environment Variables**, add:
-   - `GEMINI_API_KEY`: *(Your Google AI Studio key)*
-   - `TAVILY_API_KEY`: *(Your Tavily search key)*
-   - `ALLOWED_ORIGIN`: `https://<your-username>.github.io` (or `*`)
-6. Click **Deploy Web Service**.
-7. Once deployed, Render will provide a public HTTPS URL:
-   `https://trustnews-api.onrender.com`
-
----
-
-### Step C: Connect Frontend to Backend
-
-1. Open your deployed GitHub Pages frontend URL.
-2. Click **Settings** in the sidebar.
-3. Paste your Render backend URL (`https://trustnews-api.onrender.com`) into the **Backend Server URL** input.
-4. Click **Test Connection** (you should see a green "Backend: Online" toast).
-5. Click **Save Settings**. Your full-stack platform is now live!
+Render will automatically redeploy the updated frontend or backend on every push to `main`.
 
 ---
 
 ## API Reference
 
 ### 1. `GET /api/health`
-Checks backend and provider connectivity without exposing credentials.
+Returns backend health and configured provider flags without exposing secret keys.
 
-**Response:**
 ```json
 {
   "ok": true,
@@ -183,12 +171,12 @@ Checks backend and provider connectivity without exposing credentials.
 ```
 
 ### 2. `POST /api/analyze`
-Submits a claim or article URL for live RAG verification.
+Investigates a text claim (8–4,000 characters) or public `http://`/`https://` article URL.
 
 **Request Body:**
 ```json
 {
-  "text": "ISRO's Chandrayaan-3 mission successfully landed on August 23, 2023.",
+  "text": "ISRO's Chandrayaan-3 mission successfully executed a soft landing near the lunar south pole on August 23, 2023.",
   "inputType": "text",
   "provider": "gemini",
   "verificationMode": "standard",
@@ -198,33 +186,19 @@ Submits a claim or article URL for live RAG verification.
 ```
 
 **Response Body:**
-```json
-{
-  "verdict": "VERIFIED",
-  "confidence": "High confidence: Corroborated by official telemetry and press notices.",
-  "claim": "ISRO Chandrayaan-3 Moon Landing",
-  "summary": "...",
-  "reasoning": "...",
-  "claims": [ ... ],
-  "supportingEvidence": [ ... ],
-  "contradictingEvidence": [ ... ],
-  "limitations": [ ... ],
-  "sourceMode": "Live Web Search + AI Cross-Examination",
-  "checkedAt": "2026-11-29T19:00:00Z"
-}
-```
+Returns `verdict`, `confidence`, `claim`, `summary`, `reasoning`, `claims` (atomic sub-claims), `supportingEvidence`, `contradictingEvidence`, `limitations`, `sourceMode`, `providerUsed`, `modelUsed`, and `checkedAt`.
 
 ---
 
 ## Security Safeguards
 
-1. **SSRF Blocking**: Resolves IP addresses before issuing requests, rejecting loopback, multicast, link-local, and RFC1918 private subnets.
-2. **Rate Limiting**: In-memory sliding-window limiter blocks abuse exceeding 15 requests/minute per IP address.
-3. **HTML Sanitization**: All dynamic strings rendered in the UI pass through strict HTML entity encoding.
-4. **Zero Key Storage**: The client app never requests, stores, or transmits API keys through the browser.
+1. **SSRF Protection**: Resolves target domains before fetching URLs and blocks loopback, link-local, multicast, and private RFC1918 IP addresses.
+2. **Rate Limiting**: Limits each client IP to 15 analysis requests per 60-second sliding window.
+3. **XSS Defense**: Escapes all dynamic strings before rendering into the DOM and validates all external URLs to allow only `http:` and `https:` protocols.
+4. **Secret Isolation**: `.gitignore` prevents `.env` files from being committed; API keys are never sent to or stored in the browser.
 
 ---
 
 ## License
 
-Distributed under the MIT License. See `LICENSE` for details.
+Distributed under the MIT License.
