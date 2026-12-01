@@ -52,7 +52,7 @@
   };
 
   const DEFAULT_SETTINGS = {
-    backendUrl: 'http://127.0.0.1:8000',
+    backendUrl: 'https://trustnews-ai.onrender.com',
     provider: 'gemini',
     model: 'gemini-3.8-flash',
     verificationMode: 'standard',
